@@ -23,5 +23,6 @@ app.get("/api/me", require("./middleware/auth"), (req, res) => {
   res.json({ userId: req.user.id });
 });
 app.use("/api/projects", require("./routes/projects"));
+app.use("/api/projects/:projectId/tasks", require("./routes/tasks"));
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

@@ -8,12 +8,32 @@ const columns = [
   { id: "in_progress", title: "In Progress" },
   { id: "done", title: "Done" },
 ];
-
-function Card({ task }) {
+function Card({ task, onEdit, onDelete }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: task.id });
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(task.title);
   const style = transform
     ? { transform: `translate(${transform.x}px, ${transform.y}px)` }
     : undefined;
+
+  function save(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    onEdit(task.id, text);
+    setEditing(false);
+  }
+
+  if (editing) {
+    return (
+      <form onSubmit={save} className="flex gap-2 rounded-lg bg-slate-800 p-3">
+        <input autoFocus value={text} onChange={(e) => setText(e.target.value)}
+          className="min-w-0 flex-1 rounded bg-slate-700 px-2" />
+        <button>Save</button>
+      </form>
+    );
+  }
+
+  const stop = (e) => e.stopPropagation();
 
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}
@@ -21,22 +41,26 @@ function Card({ task }) {
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: isDragging ? 1.05 : 1, rotate: isDragging ? 3 : 0 }}
-        className="rounded-lg bg-slate-800 p-3 shadow"
+        className="flex items-center gap-2 rounded-lg bg-slate-800 p-3 shadow"
       >
-        {task.title}
+        <span className="flex-1">{task.title}</span>
+        <div className="flex gap-2" onPointerDown={stop} onKeyDown={stop}>
+          <button onClick={() => { setText(task.title); setEditing(true); }}>✏️</button>
+          <button onClick={() => onDelete(task.id)}>🗑️</button>
+        </div>
       </motion.div>
     </div>
   );
 }
 
-function Column({ column, tasks }) {
+function Column({ column, tasks, onEdit, onDelete })  {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
 
   return (
     <div ref={setNodeRef}
       className={`min-h-64 space-y-3 rounded-xl p-4 transition-colors ${isOver ? "bg-indigo-950" : "bg-slate-900"}`}>
       <h2 className="font-semibold text-slate-300">{column.title} ({tasks.length})</h2>
-      {tasks.map((t) => <Card key={t.id} task={t} />)}
+          {tasks.map((t) => <Card key={t.id} task={t} onEdit={onEdit} onDelete={onDelete} />)}
     </div>
   );
 }
@@ -80,6 +104,24 @@ export default function Board({ project, onBack }) {
       setError(err.message);
     }
   }
+    async function editTask(id, newTitle) {
+    try {
+      const updated = await api(`${base}/${id}`, { method: "PATCH", body: { title: newTitle } });
+      setTasks((list) => list.map((t) => (t.id === id ? updated : t)));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function deleteTask(id) {
+    if (!window.confirm("Delete this task?")) return;
+    try {
+      await api(`${base}/${id}`, { method: "DELETE" });
+      setTasks((list) => list.filter((t) => t.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-white p-6">
@@ -98,8 +140,8 @@ export default function Board({ project, onBack }) {
         <DndContext sensors={sensors} onDragEnd={onDragEnd}>
           <div className="grid gap-4 md:grid-cols-3">
             {columns.map((c) => (
-              <Column key={c.id} column={c} tasks={tasks.filter((t) => t.status === c.id)} />
-            ))}
+              <Column key={c.id} column={c} tasks={tasks.filter((t) => t.status === c.id)}
+                onEdit={editTask} onDelete={deleteTask} />            ))}
           </div>
         </DndContext>
       </div>

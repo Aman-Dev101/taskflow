@@ -4,9 +4,9 @@ import { motion } from "motion/react";
 import { api } from "./api";
 
 const columns = [
-  { id: "todo", title: "To Do" },
-  { id: "in_progress", title: "In Progress" },
-  { id: "done", title: "Done" },
+  { id: "todo", title: "To Do", color: "border-sky-500" },
+  { id: "in_progress", title: "In Progress", color: "border-amber-500" },
+  { id: "done", title: "Done", color: "border-emerald-500" },
 ];
 function Card({ task, onEdit, onDelete }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: task.id });
@@ -58,7 +58,7 @@ function Column({ column, tasks, onEdit, onDelete })  {
 
   return (
     <div ref={setNodeRef}
-      className={`min-h-64 space-y-3 rounded-xl p-4 transition-colors ${isOver ? "bg-indigo-950" : "bg-slate-900"}`}>
+      className={`min-h-64 space-y-3 rounded-xl border-t-4 p-4 transition-colors ${column.color} ${isOver ? "bg-indigo-950" : "bg-slate-900"}`}>
       <h2 className="font-semibold text-slate-300">{column.title} ({tasks.length})</h2>
           {tasks.map((t) => <Card key={t.id} task={t} onEdit={onEdit} onDelete={onDelete} />)}
     </div>

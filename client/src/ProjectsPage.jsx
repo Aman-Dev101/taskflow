@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { api } from "./api";
 
-export default function ProjectsPage({ user, onLogout }) {
+export default function ProjectsPage({ user, onLogout, onOpen }) {
   const [projects, setProjects] = useState([]);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -57,6 +57,7 @@ export default function ProjectsPage({ user, onLogout }) {
           {projects.map((p, i) => (
             <motion.div
               key={p.id}
+              onClick={() => onOpen(p)}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.08 }}

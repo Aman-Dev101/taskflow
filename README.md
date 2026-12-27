@@ -17,7 +17,18 @@
 </div>
 
 ---
+## 📸 Screenshots
 
+### Board
+![Board](screenshots/board_taskflow.png)
+
+### Projects
+![Projects](screenshots/projects_taskflow.png)
+
+### Login
+![Login](screenshots/login_taskflow.png)
+
+---
 ## ✨ Features
 
 | Feature | Details |
